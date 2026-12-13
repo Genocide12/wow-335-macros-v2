@@ -1,0 +1,9 @@
+/targetenemy [noharm][dead]
+/startattack
+/cast [combat,nostance:3]Berserker Stance
+/cast Intercept
+/cast Whirlwind
+/cast Bloodthirst
+/cast Cleave
+/stopmacro [combat]
+/run s="Battle Shout"if not UnitBuff("player",s)then CastSpellByName(s)end
