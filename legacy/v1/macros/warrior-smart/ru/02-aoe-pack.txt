@@ -1,0 +1,9 @@
+/targetenemy [noharm][dead]
+/startattack
+/cast [combat,nostance:3]Стойка берсерка
+/cast Перехват
+/cast Вихрь
+/cast Кровожадность
+/cast Рассекающий удар
+/stopmacro [combat]
+/run s="Боевой крик"if not UnitBuff("player",s)then CastSpellByName(s)end
