@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Макросы — WoW 3.3.5 Fury</title>
+<link rel="stylesheet" href="assets/css/app.css">
+<style>
+  .macro-page{min-height:0;flex:1;display:flex;flex-direction:column;gap:8px;overflow:hidden}
+  .m-tabs{display:flex;gap:6px;flex:0 0 auto}
+  .m-tabs button{flex:1;background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-weight:700;cursor:pointer}
+  .m-tabs button{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .m-tabs button.on{border-color:var(--gold);color:var(--gold2);background:linear-gradient(135deg,#3c3525,#211f20)}
+  .m-grid { grid-template-columns: minmax(0,1fr); grid-template-rows: minmax(0,1fr); overflow: hidden; }
+  .m-card { display: none; flex-direction: column; gap: 8px; overflow: hidden; min-height:0; }
+  .m-card.active { display:flex; }
+  .m-card { position:relative; border-color:#5a4d34; background:linear-gradient(145deg,rgba(42,39,32,.97),rgba(17,19,27,.98)); box-shadow:inset 0 0 0 1px rgba(218,183,103,.08),0 10px 26px #0005; animation:arrive .45s both; }
+  .m-card:nth-child(2){animation-delay:.08s}.m-card:nth-child(3){animation-delay:.16s}.m-card:nth-child(4){animation-delay:.24s}
+  @keyframes arrive{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+  .npc-dialog { display:flex;align-items:center;gap:11px;padding:9px 11px;background:linear-gradient(90deg,#302a1d,#1c1d25);border:1px solid #79643c;border-radius:10px;color:#e4d9bd;font-size:12px;line-height:1.45; }
+  .npc-dialog img{width:48px;height:48px;object-fit:cover;border:2px solid #b59858;border-radius:7px;box-shadow:0 0 15px #c8a95135}
+  .npc-dialog b{display:block;color:#f1d791;font-size:13px;margin-bottom:2px}
+  .m-card pre { font-size: 10.5px; line-height: 1.35; white-space:pre-wrap;overflow-wrap:anywhere;overflow:hidden;max-height:min(150px,20vh); }
+  .m-head { display: flex; align-items: center; gap: 10px; }
+  .m-head img { width: 40px; height: 40px; border-radius: 9px; border: 1px solid var(--gold); }
+  .m-head .t b { display: block; font-size: 15px; color: #fff; }
+  .m-head .t span { font-size: 12px; color: var(--dim); }
+  .key { display: inline-flex; width: 26px; height: 26px; border-radius: 7px; background: #0a0c12;
+    border: 1px solid var(--gold); color: var(--gold2); align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 800; margin-left: auto; flex: 0 0 auto; }
+  .m-card pre { flex: 0 0 auto; max-height:min(150px,20vh); }
+  .m-meta { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tag { font-size: 11px; font-weight: 700; color: var(--dim); border: 1px solid var(--line);
+    border-radius: 999px; padding: 3px 9px; }
+  .m-feats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px 10px; border-top: 1px dashed var(--line); padding-top: 7px; }
+  .mf { display: flex; gap: 8px; align-items: center; }
+  .mf img { width: 22px; height: 22px; border-radius: 6px; flex: 0 0 auto; }
+  .mf .t { font-size: 11.5px; line-height: 1.3; color: var(--dim); }
+  .mf .t b { color: var(--gold2); font-size: 12px; }
+  .m-note { font-size: 11.5px; color: var(--dim); border-top: 1px dashed var(--line); padding-top: 7px; line-height: 1.45; }
+  .m-note b { color: var(--gold2); }
+  .m-dialog{width:min(720px,92vw);max-height:82dvh;margin:auto;padding:0;background:#141720;color:var(--txt);border:1px solid var(--gold);border-radius:14px;box-shadow:0 20px 70px #000d}
+  .m-dialog::backdrop{background:#05060bbd;backdrop-filter:blur(4px)}
+  .m-dialog-head{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line);color:var(--gold2);font-weight:800}
+  .m-dialog-head button{background:none;border:0;color:var(--dim);font-size:24px;cursor:pointer}
+  .m-dialog-body{padding:14px 16px;overflow:auto;max-height:calc(82dvh - 50px)}
+  .mod-card { background: linear-gradient(160deg, var(--panel2), var(--panel)); }
+  .mod-row { display: flex; gap: 10px; align-items: center; background: rgba(10,12,18,.55); border: 1px solid var(--line);
+    border-radius: 10px; padding: 8px 10px; }
+  .mod-row img { width: 30px; height: 30px; border-radius: 7px; flex: 0 0 auto; }
+  .mod-row .t b { display: block; font-size: 13px; color: #fff; }
+  .mod-row .t span { font-size: 11.5px; color: var(--dim); }
+  .mod-k { display: inline-flex; min-width: 26px; height: 26px; border-radius: 7px; background: #0a0c12;
+    border: 1px solid var(--gold); color: var(--gold2); align-items: center; justify-content: center;
+    font-size: 11.5px; font-weight: 800; margin-left: auto; padding: 0 7px; flex: 0 0 auto; }
+  @media (max-width: 860px) {
+    .macro-page{gap:5px}.m-tabs button{padding:6px 4px;font-size:11px}
+    .m-card { grid-column: auto !important; }
+    .m-feats { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .m-card pre { max-height:min(130px,18vh); }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+<main>
+  <div class="macro-page">
+    <div class="m-tabs" id="macroTabs"></div>
+    <div class="grid m-grid" id="cards"></div>
+  </div>
+</main>
+</div>
+<dialog class="m-dialog" id="macroDetails"><div class="m-dialog-head"><span id="macroDetailsTitle"></span><button class="macro-close" id="closeMacroDetails" aria-label="Close">×</button></div><div class="m-dialog-body" id="macroDetailsBody"></div></dialog>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/macros-data.js"></script>
+<script>
+const L10N = { ru: { copy: 'копировать' }, en: { copy: 'copy' } };
+// macro bodies come from macros-data.js (embedded, no fetch)
+const MACROS = [
+  {
+    file: '01-attack-rotation', icon: 'inv_axe_66',
+    ru: ['Ротация — одна кнопка', 'Рывок → Победный раж → Кровожадность → Вихрь → Казнь; кулдауны срабатывают сами'],
+    en: ['Rotation — one button', 'Charge → Victory Rush → Bloodthirst → Whirlwind → Execute; cooldowns fire themselves'],
+    tags: { ru: ['одна цель', 'без модификаторов', 'кулдауны сами'],
+            en: ['single target', 'no modifiers', 'auto cooldowns'] },
+    feats: {
+      ru: [
+        { i: 'ability_warrior_charge', t: 'Рывок сам', d: 'вне боя макрос встанет в боевую стойку и рванёт к цели; в бою вернёт стойку берсерка' },
+        { i: 'ability_warrior_devastate', t: 'Победный раж первым', d: 'доступен только 20 сек после убийства — макрос бьёт им первым, окно не сгорает зря' },
+        { i: 'ability_racial_bloodrage', t: 'Кровавая ярость сама', d: 'только в бою и не в общем КД: жмёшь макрос ротации — ярость капает сама' },
+        { i: 'ability_criticalstrike', t: 'Безрассудство само', d: 'как только кулдаун готов в бою, три следующих удара критуют — без зажатых клавиш' },
+        { i: 'spell_shadow_deathpact', t: 'Жажда смерти сама', d: '+20% физического урона на 30 сек — выходит с кулдауна прямо из ротации' },
+        { i: 'inv_sword_48', t: 'Казнь сама', d: 'цель ниже 20% HP — макрос сам добивает Казнью, без смены кнопки в фазе казни' },
+      ],
+      en: [
+        { i: 'ability_warrior_charge', t: 'Charge on its own', d: 'out of combat it charges from Battle Stance; in combat it returns you to Berserker Stance' },
+        { i: 'ability_warrior_devastate', t: 'Victory Rush first', d: 'available for 20 sec after a kill — the macro fires it immediately, before the window closes' },
+        { i: 'ability_racial_bloodrage', t: 'Bloodrage on its own', d: 'in combat only and off the GCD — press press it and rage trickles in by itself' },
+        { i: 'ability_criticalstrike', t: 'Recklessness on its own', d: 'once its cooldown is up in combat, your next three strikes crit — no keys to hold' },
+        { i: 'spell_shadow_deathpact', t: 'Death Wish on its own', d: '+20% physical damage for 30 sec — rides the rotation off its cooldown' },
+        { i: 'inv_sword_48', t: 'Execute on its own', d: 'target under 20% HP — the macro finishes with Execute, no button swap in the kill phase' },
+      ],
+    },
+    note: { ru: 'Одно нажатие — первый доступный удар списка: просто спамь макрос ротации. Безрассудство и Жажда смерти срабатывают по кулдауну сами. Если нужно придержать бурст для босса, используй эти способности отдельно.',
+            en: 'Every press fires the first available ability — just repeat the rotation macro. Recklessness and Death Wish fire themselves off cooldown. If you need to save burst for a boss, use those abilities separately.' },
+  },
+  {
+    file: '02-aoe-pack', icon: 'ability_whirlwind',
+    ru: ['AoE — пак из 2+ мобов', 'Вихрь + Кровожадность + Рассекающий удар; Перехват; вне боя сам вешает Боевой крик'],
+    en: ['AoE — packs of 2+', 'Whirlwind + Bloodthirst + Cleave; Intercept; out of combat it keeps Battle Shout up'],
+    tags: { ru: ['AoE', 'автотаргет', 'крик по проверке'],
+            en: ['AoE', 'auto-target', 'checked shout'] },
+    feats: {
+      ru: [
+        { i: 'inv_misc_key_02', t: 'Автотаргет', d: 'нет цели или цель мертва — макрос сам возьмёт ближайшего врага и начнёт атаку' },
+        { i: 'ability_rogue_sprint', t: 'Перехват сам', d: 'в бою макрос встанет в стойку берсерка и догонит убегающего моба' },
+        { i: 'ability_whirlwind', t: 'Вихрь первым', d: 'бьёт каждого моба пака обоими оружиями — с Хваткой титана очень больно' },
+        { i: 'ability_warrior_cleave', t: 'Рассекающий удар', d: 'каждый белый свинг бьёт по площади — ярость в урон без GCD' },
+        { i: 'ability_warrior_battleshout', t: 'Боевой крик по проверке', d: 'вне боя макрос проверит бафф и повесит только если его нет — ни GCD, ни ярости впустую' },
+        { i: 'inv_jewelry_talisman_04', t: 'Резерв под аксессуар — 9 симв.', d: 'верни строку /use 13 после Рассекающего удара, когда добудешь тринкет — влезает впритык' },
+      ],
+      en: [
+        { i: 'inv_misc_key_02', t: 'Auto-target', d: 'no target or a dead one — the macro grabs the nearest enemy and starts attacking' },
+        { i: 'ability_rogue_sprint', t: 'Intercept on its own', d: 'in combat the macro swaps to Berserker Stance and chases down runners' },
+        { i: 'ability_whirlwind', t: 'Whirlwind first', d: 'hits every mob in the pack with both weapons — a monster with Titan’s Grip' },
+        { i: 'ability_warrior_cleave', t: 'Cleave', d: 'every white swing hits the whole pack — rage into damage, off the GCD' },
+        { i: 'ability_warrior_battleshout', t: 'Battle Shout with a check', d: 'out of combat the macro checks the buff and applies it only if missing — no GCD, no rage wasted' },
+        { i: 'inv_jewelry_talisman_04', t: 'Trinket reserve — 9 chars', d: 'once you get a trinket, re-add the line /use 13 after Cleave — it fits' },
+      ],
+    },
+    note: { ru: 'Проверка крика работает <b>только вне боя</b>: строка /stopmacro [combat] сама отключает её в бою — таково правило 3.3.5a (Blizzard блокирует каст из Lua-кода в бою, обойти нельзя). В бою крик не трогается, чтобы не жечь ярость — висящий бафф спокойно доживает до конца большинства паков. Использование аксессуара (/use 13) пока убрано по запросу — в макросе зарезервировано <b>9 символов</b>.',
+            en: 'The shout check runs <b>out of combat only</b>: the /stopmacro [combat] line disables it in combat — that is the 3.3.5a rule (Blizzard blocks Lua casts in combat, no way around it). In combat the macro leaves the shout alone so rage is not burned — an applied buff comfortably outlasts most packs. The trinket use (/use 13) is removed for now — <b>9 characters reserved</b>.' },
+  },
+  {
+    file: '03-interrupt', icon: 'inv_gauntlets_04',
+    ru: ['Прерывание и защита', 'Зуботычина по наведению, стойка и все команды защитного макроса'],
+    en: ['Interrupt & defense', 'Mouseover Pummel, stance, and the full defensive sequence'],
+    tags: { ru: ['мышь', 'без смены цели', 'одна кнопка'],
+            en: ['mouseover', 'no target switch', 'single button'] },
+    feats: {
+      ru: [
+        { i: 'inv_gauntlets_04', t: 'Сбивай не меняя цель', d: 'Зуботычина летит в моба под курсором — твоя цель не переключается' },
+        { i: 'ability_racial_avatar', t: 'Стойка сама', d: 'не в стойке берсерка — сначала встанет в неё, со второго нажатия бьёт' },
+        { i: 'spell_nature_ancestralguardian', t: 'Ярость берсерка сама', d: 'выходит с кулдауна при нажатии: ярость и иммунитет к страху — без отдельной кнопки' },
+        { i: 'ability_warrior_disarm', t: 'Полный набор действий', d: 'После прерывания макрос содержит команды для расовой способности, страха, защитной стойки, Разоружения и Провокации — без сочетаний клавиш' },
+        { i: 'ability_parry', t: 'Вернись в бой', d: 'выбрался из передряги — жми макрос ротации: макрос сам вернёт стойку берсерка' },
+      ],
+      en: [
+        { i: 'inv_gauntlets_04', t: 'Interrupt without switching', d: 'Pummel goes into the mob under the cursor — your target stays' },
+        { i: 'ability_racial_avatar', t: 'Stance on its own', d: 'not in Berserker Stance — it swaps first, interrupts from the second press' },
+        { i: 'spell_nature_ancestralguardian', t: 'Berserker Rage on its own', d: 'fires off cooldown on press: rage plus fear immunity — no extra button' },
+        { i: 'ability_warrior_disarm', t: 'Full action sequence', d: 'The macro retains its racial, fear, Defensive Stance, Disarm, and Taunt commands without modifier keys' },
+        { i: 'ability_parry', t: 'Back into the fight', d: 'survived the pinch — use the rotation macro: it swaps you back to Berserker Stance' },
+      ],
+    },
+    note: { ru: 'Все исходные команды сохранены; убраны только условия Alt. Без условия модификатора макрос проверяет строки по порядку, поэтому следующие готовые умения могут срабатывать при повторных нажатиях макроса.',
+            en: 'All original cast commands are preserved; only the Alt conditions were removed. Without modifier conditions the macro checks lines in order, so later ready abilities may fire on repeated defense macro presses.' },
+  },
+];
+document.addEventListener('DOMContentLoaded', () => {
+  const lang = window.W.lang;
+  const I = window.W.icon;
+  const L = L10N[lang] || L10N.ru;
+  document.title = (lang === 'ru' ? 'Макросы' : 'Macros') + ' — WoW 3.3.5 Fury';
+  const wrap = document.getElementById('cards');
+  const rows = [];
+  for (const m of MACROS) {
+    const body = (((window.MACRO_TXT || {})[lang] || {})[m.file] || '').trim();
+    const [name, sub] = m[lang];
+    const tags = (m.tags[lang] || []).map(t => `<span class="tag">${t}</span>`).join('');
+    const feats = (m.feats[lang] || []).map(f =>
+      `<div class="mf"><img src="${I(f.i)}" alt=""><div class="t"><b>${f.t}</b> — ${f.d}</div></div>`).join('');
+    rows.push(`
+    <section class="card m-card">
+      <div class="m-head">
+        <img src="${I(m.icon)}" alt="">
+        <div class="t"><b>${name}</b><span>${sub}</span></div>
+        
+      </div>
+      <div class="macro-box"><button class="copy-btn" data-copy="${encodeURIComponent(body)}">✓ ${L.copy}</button>
+      <pre>${body.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</pre></div>
+      <div class="m-meta">${tags}</div>
+      <button class="btn ghost detail-btn" data-detail>${lang==='ru'?'Подробнее':'Details'}</button>
+      <div class="m-extra" hidden><div class="m-feats">${feats}</div><div class="m-note">${m.note[lang]}</div></div>
+    </section>`);
+  }
+  wrap.innerHTML = rows.join('');
+  const tabs=document.getElementById('macroTabs');
+  tabs.innerHTML=MACROS.map((m,i)=>`<button class="${i===0?'on':''}" data-macro="${i}">${m[lang][0]}</button>`).join('');
+  tabs.querySelectorAll('[data-macro]').forEach(btn=>btn.onclick=()=>{
+    tabs.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===btn));
+    wrap.querySelectorAll('.m-card').forEach((card,i)=>card.classList.toggle('active',i===+btn.dataset.macro));
+  });
+  wrap.querySelectorAll('.m-card').forEach((card,i)=>{
+    card.classList.toggle('active',i===0);
+    card.querySelector('[data-detail]').onclick=()=>{
+      document.getElementById('macroDetailsTitle').textContent=MACROS[i][lang][0];
+      document.getElementById('macroDetailsBody').innerHTML=card.querySelector('.macro-box').outerHTML+card.querySelector('.m-extra').innerHTML;
+      document.getElementById('macroDetails').showModal();
+    };
+  });
+  document.getElementById('closeMacroDetails').onclick=()=>document.getElementById('macroDetails').close();
+  wrap.querySelectorAll('.m-card:not(.mod-card)').forEach((card,i)=>{
+    const q=document.createElement('div');q.className='npc-dialog';q.innerHTML=`<img src="${I(['npc_undead_male_warrior','npc_human_male_warrior','npc_orc_male_warrior'][i])}" onerror="this.src='${I('ability_warrior_battleshout')}'" alt=""><span><b>${lang==='ru'?'Наставник воинов':'Warrior Trainer'}</b>${lang==='ru'?'Тактика проста: выбери приём, изучи запись и забери её в книгу макросов.':'Choose an ability, review the inscription, and copy it into your macro book.'}</span>`;card.insertBefore(q,card.children[1]);
+  });
+});
+</script>
+</body>
+</html>

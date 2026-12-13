@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Таланты — WoW 3.3.5 Fury</title>
+<link rel="stylesheet" href="assets/css/app.css">
+<style>
+  .t-layout { grid-template-columns: minmax(0,1fr); grid-template-rows: auto auto minmax(0,1fr); gap: 8px; }
+  .t-tabs { grid-column: 1; display: flex; gap: 8px; }
+  .t-tabs{padding:5px;background:linear-gradient(90deg,#141720,#22212a);border:1px solid #655334;border-radius:12px;box-shadow:inset 0 1px #ffffff12,0 5px 20px #0006}
+  .t-tab { flex: 1; display: flex; align-items: center; gap: 12px; background: var(--panel2); border: 1px solid var(--line);
+    border-radius: 11px; padding: 7px 14px; cursor: pointer; font-weight: 700; font-size: 15px; color: var(--txt); }
+  .t-tab img { width: 42px; height: 42px; border-radius: 8px; box-shadow:0 0 12px #0009; }
+  .t-tab.on { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold) inset,0 0 18px #c8a95135; background:linear-gradient(135deg,#3c3525,#211f20); }
+  .t-tab .pts { margin-left: auto; font-size: 12px; color: var(--dim); font-weight: 800; }
+  /* preset panel */
+  .b-panel { display: flex; align-items:center; gap: 10px; overflow: hidden; padding:7px 10px; }
+  .preset { display: flex; flex:1; align-items:center; gap: 8px; min-width:0; }
+  .preset button { flex:1; text-align: center; background: var(--panel2); border: 1px solid var(--line); color: var(--txt);
+    border-radius: 9px; padding: 8px 10px; cursor: pointer; font-size: 12.5px; font-weight: 700; line-height: 1.35; }
+  .preset button:hover { border-color: var(--gold); }
+  .preset button{transition:transform .16s,border-color .16s,background .16s}.preset button:hover{transform:translateX(2px);background:#272738}
+  .preset button small { display: block; color: var(--dim); font-weight: 400; }
+  .pg { display: flex; align-items: center; gap: 7px; margin-top: 5px; }
+  .pg img { width: 20px; height: 20px; border-radius: 5px; }
+  .pg span { font-size: 12px; font-weight: 800; color: var(--gold2); text-transform: uppercase; letter-spacing: .5px; }
+  .pg-note { font-size: 10.8px; color: var(--dim); margin: -4px 0 1px; line-height: 1.35; }
+  /* tree grid */
+  .t-tree { position: relative; isolation:isolate; background: linear-gradient(#090b10a0,#090b10a8),url('assets/icons/bg/164.jpg') center/cover; border-radius: var(--r);
+    border: 1px solid #8a7140; overflow: hidden;box-shadow:inset 0 0 42px #0009,0 8px 25px #0005 }
+  .t-tree::before { content:"";position:absolute;inset:-80% -20%;z-index:0;pointer-events:none;background:linear-gradient(115deg,transparent 42%,#f2d47b08 49%,#f2d47b20 50%,#f2d47b08 51%,transparent 58%);transform:translateX(-35%);animation:tree-glint 9s ease-in-out infinite alternate }
+  @keyframes tree-glint { to { transform:translateX(35%); } }
+  .t-inner { position: relative;z-index:1; display:flex; flex-direction:column; width: 100%; min-width: 0; height:100%; margin: 0; padding: clamp(5px,.8vw,12px);
+    background: rgba(10, 12, 18, .68); }
+  .t-row { flex:1; min-height:0; display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); justify-content:stretch; gap: clamp(3px,.7vw,12px); margin: 0; position: relative; z-index: 2; }
+  .tal { position: relative; width: 100%; height: 100%; display:grid; place-items:center; }
+  .tal .frame { width: clamp(30px, min(6.2vh, 6vw), 74px); height: clamp(30px, min(6.2vh, 6vw), 74px); margin: 0 auto; border: 2px solid #77706a; border-radius: 9px; overflow: hidden;
+    background: #05070c; cursor: pointer; position: relative; touch-action:none; transition:transform .15s,border-color .18s,filter .18s,box-shadow .18s; }
+  .tal .frame:hover { transform:scale(1.08);border-color:#d8bd6d;box-shadow:0 0 20px #e8c96a48;z-index:3 }
+  .tal .frame img { width: 100%; height: 100%; display: block; opacity: .45; filter: grayscale(.8); }
+  .tal.ok .frame img { opacity: 1; filter: none; }
+  .tal.ok .frame { border-color: #72bd59;box-shadow:0 0 12px #67b8485e; }
+  .tal.max .frame { border-color: #f2d47b;box-shadow:0 0 15px #edc85b7a; }
+  .tal .rank { position: absolute; right: 0; bottom: 0; background: #05070c; border: 1px solid #3a4258; border-radius: 5px;
+    font-size: 9px; font-weight: 800; padding: 0 3px; color: #fff; z-index: 2; }
+  .tal .rank.max { color: var(--gold2); }
+  .arrow { display:none; }
+  /* tooltip card */
+  .t-info { position: sticky; top: 0; }
+  .tipcard { background: #0b0d14; border: 1px solid var(--gold); border-radius: 12px; padding: 12px 14px; }
+  .tipcard img { width: 44px; height: 44px; border-radius: 9px; float: left; margin-right: 10px; }
+  .tipcard b { color: var(--gold2); font-size: 15px; }
+  .tipcard .req { color: var(--red); font-size: 12px; margin-top: 4px; }
+  .tipcard .desc { font-size: 12.5px; line-height: 1.5; color: var(--txt); margin-top: 6px; max-height: 150px; overflow-y: auto; white-space: pre-line; }
+  .tipcard .rk { color: var(--dim); font-size: 11.5px; margin-top: 6px; }
+  @media (max-width: 900px) {
+    .t-layout { grid-template-columns: minmax(0,1fr); grid-template-rows: auto auto minmax(0,1fr); }
+    .t-tabs { grid-column: auto; gap:4px; }
+    .t-tab { gap:6px; padding:5px; font-size:12px; }
+    .t-tab img { width:32px; height:32px; }
+    .b-panel { padding:5px; gap:5px; }
+    .preset { gap:4px; }
+    .preset button { padding:5px 3px; font-size:10px; }
+    .preset b { display:none; }
+    #reset { padding:6px 9px; }
+    .t-inner { padding:4px; }
+    .tal .frame { width:clamp(27px,min(6vh,12vw),58px); height:clamp(27px,min(6vh,12vw),58px); }
+  }
+  @media (max-height:620px) {
+    .t-layout { gap:4px; }
+    .t-tabs { gap:4px; }
+    .t-tab { padding:3px 8px; }
+    .t-tab img { width:28px; height:28px; }
+    .b-panel { padding:3px 6px; }
+    .preset button { padding:4px; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+<main>
+  <div class="grid t-layout">
+    <div class="t-tabs" id="tabs"></div>
+    <section class="card b-panel" id="bpanel"></section>
+    <section class="t-tree" id="tree"><div class="t-inner" id="inner"></div></section>
+  </div>
+</main>
+</div>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/talents-data.js"></script>
+<script>
+(() => {
+  const lang = window.W.lang;
+  const I = window.W.icon; // icons come from the Wowhead CDN
+  const TREE_NAMES = { arms: ['Оружие', 'Arms'], fury: ['Неистовство', 'Fury'], prot: ['Защита', 'Protection'] };
+  const ICONS = { arms: 'ability_rogue_eviscerate', fury: 'ability_racial_avatar', prot: 'ability_warrior_defensivestance' };
+  /* Leveling presets 1-80, talent id -> ranks.
+     src: guide = консенсус топовых гайдов (Icy Veins / Wowhead / Warcraft Tavern),
+          raid = стандартный рейд-билд 3.3.5, mine = наша логика ДПС+выживание,
+          you = текущий билд игрока (из импорта героя). */
+  const PRESETS = [
+    // ---------- Fury: путь под наши макросы, Хватка титана на 60-м
+    { tree: 'fury', lvl: 24, src: 'guide', ru: 'Старт: крит и ярость', en: 'Start: crit & rage',
+      pts: { 157: 5, 2250: 3, 158: 2, 159: 5 } },
+    { tree: 'fury', lvl: 39, src: 'guide', ru: 'Шквал атак', en: 'Flurry',
+      pts: { 157: 5, 2250: 3, 158: 2, 159: 5, 154: 5, 1581: 5, 156: 5 } },
+    { tree: 'fury', lvl: 40, src: 'guide', ru: 'Жажда смерти — бурст по КД', en: 'Death Wish — burst CD',
+      pts: { 157: 5, 2250: 3, 158: 2, 159: 5, 154: 5, 1581: 5, 156: 5, 165: 1 } },
+    { tree: 'fury', lvl: 42, src: 'guide', ru: 'Кровожадность — ядро ротации!', en: 'Bloodthirst — the core!',
+      pts: { 157: 5, 2250: 3, 158: 2, 159: 5, 154: 5, 1581: 5, 156: 5, 165: 1, 167: 1, 1657: 1 } },
+    { tree: 'fury', lvl: 49, src: 'guide', ru: 'Точность и бурст', en: 'Precision & burst',
+      pts: { 157: 5, 2250: 3, 158: 2, 159: 5, 154: 5, 1581: 5, 156: 5, 165: 1, 167: 1, 1657: 3, 1542: 2, 166: 3 } },
+    { tree: 'fury', lvl: 54, src: 'you', ru: 'Как у тебя сейчас', en: 'Your current build',
+      pts: { 157: 5, 2250: 3, 158: 2, 159: 5, 1542: 2, 155: 5, 1581: 5, 165: 1, 1543: 2, 156: 5, 167: 1, 1658: 5, 1655: 2, 1865: 1, 1868: 1 } },
+    { tree: 'fury', lvl: 59, src: 'guide', ru: 'Путь к Хватке титана', en: "Road to Titan's Grip",
+      pts: { 157: 5, 2250: 3, 158: 2, 159: 5, 154: 5, 1581: 5, 156: 5, 165: 1, 167: 1, 1657: 3, 1542: 2, 166: 3, 1866: 3, 1541: 2, 155: 5 } },
+    { tree: 'fury', lvl: 60, src: 'guide', ru: 'Хватка титана — два двуручных!', en: "Titan's Grip — two 2H!",
+      pts: { 157: 5, 2250: 3, 158: 2, 159: 5, 154: 5, 1581: 5, 156: 5, 165: 1, 167: 1, 1657: 3, 1542: 2, 166: 3, 1866: 3, 1541: 2, 155: 5, 1867: 1 } },
+    { tree: 'fury', lvl: 80, src: 'raid', ru: 'Финал по гайдам: 18/53/0', en: 'Guides final: 18/53/0',
+      pts: { 124: 3, 127: 2, 641: 3, 126: 2, 136: 3, 662: 2, 121: 3, 157: 5, 2250: 3, 159: 5, 154: 5, 1581: 5, 1657: 3, 165: 1, 156: 5, 167: 1, 1866: 3, 1659: 1, 1658: 5, 1655: 2, 2234: 5, 1867: 1, 1542: 2, 1541: 1 } },
+    { tree: 'fury', lvl: 80, src: 'mine', ru: 'Мой: соло-фарм, ДПС + выживание', en: 'Mine: solo farm, DPS + survival',
+      pts: { 124: 3, 157: 5, 2250: 3, 158: 2, 159: 5, 154: 5, 1581: 5, 156: 5, 165: 1, 167: 1, 1657: 3, 1542: 2, 166: 3, 1866: 3, 1541: 2, 155: 5, 1659: 1, 1658: 5, 1655: 2, 2234: 5, 1864: 3, 161: 2 } },
+    // ---------- Arms: по гайдам — самый быстрый старт с одним двуручным
+    { tree: 'arms', lvl: 24, src: 'guide', ru: 'Старт: дешёвый Удар героя', en: 'Start: cheap Heroic Strike',
+      pts: { 124: 3, 127: 2, 126: 2, 641: 3, 662: 2, 121: 3 } },
+    { tree: 'arms', lvl: 39, src: 'guide', ru: 'Специализация на топорах + Размашистые удары', en: 'Poleaxe Spec + Sweeping Strikes',
+      pts: { 124: 3, 127: 2, 126: 2, 641: 3, 662: 2, 121: 3, 130: 5, 132: 5, 133: 1, 128: 3, 1859: 1 } },
+    { tree: 'arms', lvl: 40, src: 'guide', ru: 'Смертельный удар!', en: 'Mortal Strike!',
+      pts: { 124: 3, 127: 2, 126: 2, 641: 3, 662: 2, 121: 3, 130: 5, 132: 5, 133: 1, 128: 3, 1859: 1, 135: 1 } },
+    { tree: 'arms', lvl: 59, src: 'guide', ru: 'Погром и Внезапная смерть', en: 'Wrecking Crew & Sudden Death',
+      pts: { 124: 3, 127: 2, 126: 2, 641: 3, 662: 2, 121: 3, 130: 5, 132: 5, 133: 1, 128: 3, 1859: 2, 135: 1, 136: 3, 134: 2, 1824: 2, 2233: 2, 1663: 2, 1862: 2, 1662: 3, 2283: 1, 137: 1 } },
+    { tree: 'arms', lvl: 60, src: 'guide', ru: 'Вихрь клинков!', en: 'Bladestorm!',
+      pts: { 124: 3, 127: 2, 126: 2, 641: 3, 662: 2, 121: 3, 130: 5, 132: 5, 133: 1, 128: 3, 1859: 2, 135: 1, 136: 3, 134: 2, 1824: 2, 2233: 2, 1663: 2, 1862: 2, 1662: 3, 2283: 1, 137: 1, 1863: 1 } },
+    { tree: 'arms', lvl: 80, src: 'raid', ru: 'Финал по гайдам: 54/17/0', en: 'Guides final: 54/17/0',
+      pts: { 124: 3, 127: 2, 126: 2, 641: 3, 662: 2, 121: 3, 130: 5, 132: 5, 133: 1, 128: 3, 1859: 2, 135: 1, 136: 3, 134: 2, 1824: 2, 2233: 2, 1663: 2, 1862: 2, 1662: 3, 2283: 1, 137: 1, 1863: 1, 1661: 1, 1860: 2, 157: 5, 2250: 3, 158: 2, 159: 5, 166: 2 } },
+    // ---------- Protection: по гайду Wowhead — качайся танком в данжах
+    { tree: 'prot', lvl: 24, src: 'guide', ru: 'Старт: блоки и Реванш', en: 'Start: blocks & Revenge',
+      pts: { 1601: 5, 138: 5, 147: 2, 1654: 2, 141: 1 } },
+    { tree: 'prot', lvl: 39, src: 'guide', ru: 'Ни шагу назад', en: 'Last Stand',
+      pts: { 1601: 5, 138: 5, 147: 2, 1654: 2, 141: 2, 153: 1, 144: 3, 149: 2, 142: 2, 140: 5, 146: 1 } },
+    { tree: 'prot', lvl: 59, src: 'guide', ru: 'Урон и угроза', en: 'Damage & threat',
+      pts: { 1601: 5, 138: 5, 147: 2, 1654: 2, 141: 2, 153: 1, 144: 3, 149: 2, 142: 2, 140: 5, 146: 3, 702: 5, 152: 1, 2247: 2, 150: 2, 151: 2, 1660: 3, 1653: 2, 148: 1 } },
+    { tree: 'prot', lvl: 60, src: 'guide', ru: 'Ударная волна!', en: 'Shockwave!',
+      pts: { 1601: 5, 138: 5, 147: 2, 1654: 2, 141: 2, 153: 1, 144: 3, 149: 2, 142: 2, 140: 5, 146: 3, 702: 5, 152: 1, 2247: 2, 150: 2, 151: 2, 1660: 3, 1653: 2, 148: 1, 1872: 1 } },
+    { tree: 'prot', lvl: 80, src: 'raid', ru: 'Финал: танк данжей и рейдов', en: 'Final: dungeon & raid tank',
+      pts: { 1601: 5, 138: 5, 147: 2, 1654: 2, 141: 2, 153: 1, 144: 3, 149: 2, 142: 2, 140: 5, 146: 3, 702: 5, 152: 1, 2247: 2, 150: 2, 151: 2, 1660: 3, 1653: 2, 148: 1, 1872: 1, 1666: 1, 1871: 3, 1893: 3, 2236: 1, 2246: 2, 1652: 2, 157: 5, 2250: 3 } },
+  ];
+  const state = { tree: 'fury', pts: {}, tipTalent: null };
+  let longPressTimer=0, suppressClickUntil=0;
+  const TREES = TALENTS.trees;
+  const byId = {};
+  TREES.forEach(t => t.talents.forEach(x => byId[x.id] = { ...x, tree: t.key }));
+
+  const fmtDesc = (x, r) => {
+    // pick description of the current/next rank (desc text already plain)
+    return (lang === 'ru' ? x.rud : x.end);
+  };
+
+  function treePoints(treeKey) {
+    return TREES.find(t => t.key === treeKey).talents.reduce((s, x) => s + (state.pts[x.id] || 0), 0);
+  }
+
+  function canLearn(x) {
+    const cur = state.pts[x.id] || 0;
+    if (cur >= x.rk) return false;
+    // tier requirement: 5 * row points in this tree
+    if (treePoints(x.tree) < x.r * 5) return false;
+    return x.req.every(([id, qty]) => (state.pts[id] || 0) >= qty);
+  }
+
+  function draw() {
+    // tabs (game order: Arms, Fury, Protection)
+    const ordered = ['arms', 'fury', 'prot'];
+    document.getElementById('tabs').innerHTML = ordered.map(key => {
+      const t = TREES.find(x => x.key === key);
+      const nm = TREE_NAMES[key][lang === 'ru' ? 0 : 1];
+      return `<div class="t-tab ${key === state.tree ? 'on' : ''}" data-tree="${key}">
+        <img src="${I(ICONS[key])}" alt="">${nm}
+        <span class="pts">${treePoints(key)}</span></div>`;
+    }).join('');
+    document.querySelectorAll('.t-tab').forEach(el => el.onclick = () => { state.tree = el.dataset.tree; draw(); });
+
+    // tree grid
+    const t = TREES.find(t => t.key === state.tree);
+    document.getElementById('tree').style.backgroundImage = `url(assets/icons/bg/${t.bg}.jpg)`;
+    const rows = [];
+    for (let r = 0; r < 11; r++) {
+      const cells = [0, 1, 2, 3].map(c => {
+        const x = t.talents.find(v => v.r === r && v.c === c);
+        if (!x) return '<div class="tal"></div>';
+        const cur = state.pts[x.id] || 0;
+        const cls = cur > 0 ? (cur === x.rk ? 'ok max' : 'ok') : '';
+        return `<div class="tal ${cls}" data-id="${x.id}">
+          <div class="frame"><img src="${I(x.ic)}" alt=""></div>
+          <span class="rank ${cur === x.rk ? 'max' : ''}">${cur}/${x.rk}</span></div>`;
+      }).join('');
+      rows.push(`<div class="t-row" data-r="${r}">${cells}</div>`);
+    }
+    // arrows between rows
+    let arrows = '';
+    t.talents.forEach(x => {
+      x.req.forEach(([id]) => {
+        const p = byId[id];
+        if (p.tree !== t.key) return;
+        arrows += arrowSvg(p, x);
+      });
+    });
+    document.getElementById('inner').innerHTML = rows.join('') + arrows;
+    document.querySelectorAll('.tal[data-id]').forEach(el => {
+      const x = byId[el.dataset.id];
+      const removePoint=()=>{
+        if(!(state.pts[x.id]||0)){showTip(x);return;}
+        state.pts[x.id]--;
+        // Refund dependent talents if removing this rank invalidates their requirements.
+        let changed=true;
+        while(changed){
+          changed=false;
+          for(const talent of [...t.talents].sort((a,b)=>b.r-a.r)){
+            const ranks=state.pts[talent.id]||0;
+            if(!ranks)continue;
+            const spent=treePoints(t.key)-ranks;
+            const invalid=spent<talent.r*5||!talent.req.every(([id,qty])=>(state.pts[id]||0)>=qty);
+            if(invalid){delete state.pts[talent.id];changed=true;}
+          }
+        }
+        state.tipTalent=x.id;draw();showTip(x);
+      };
+      el.oncontextmenu=e=>{e.preventDefault();e.stopPropagation();if(Date.now()<suppressClickUntil)return;removePoint();};
+      el.onpointerdown=e=>{if(e.pointerType==='touch'){clearTimeout(longPressTimer);longPressTimer=setTimeout(()=>{suppressClickUntil=Date.now()+900;removePoint();},480);}};
+      const cancelLongPress=()=>clearTimeout(longPressTimer);
+      el.onpointerup=cancelLongPress;el.onpointercancel=cancelLongPress;el.onpointerleave=cancelLongPress;
+      el.onclick=e=>{
+        if(Date.now()<suppressClickUntil){e.preventDefault();e.stopPropagation();return;}
+        if(e.button===2)return;
+        if(e.shiftKey){removePoint();return;}
+        if(canLearn(x)){state.pts[x.id]=(state.pts[x.id]||0)+1;state.tipTalent=x.id;draw();showTip(x);}
+        else showTip(x);
+      };
+      el.onmouseenter = () => showTip(x, true);
+    });
+
+    // side panel
+    const b = document.getElementById('bpanel');
+    const L = {
+      ru: { reset: 'Сброс', presets: 'Билды до 80 уровня' },
+      en: { reset: 'Reset', presets: 'Level 80 builds' }
+    }[lang];
+    const groups = ['fury', 'arms', 'prot'].map(key => {
+      const i=PRESETS.findIndex(p=>p.tree===key&&p.lvl===80&&p.src==='raid');
+      return {key,items:i<0?[]:[{p:PRESETS[i],i}]};
+    });
+    b.innerHTML = `
+      <div class="preset">
+        <b style="font-size:13px;color:var(--gold2)">${L.presets}</b>
+        ${groups.map(g => `
+          ${g.items.map(({ p, i }) => `<button data-p="${i}">${TREE_NAMES[g.key][lang === 'ru' ? 0 : 1]} · ${lang === 'ru' ? p.ru : p.en}</button>`).join('')}`).join('')}
+      </div>
+      <button class="btn ghost" id="reset">${L.reset}</button>
+      `;
+    document.getElementById('reset').onclick = () => { state.pts = {}; state.tipTalent=null; draw(); };
+    b.querySelectorAll('[data-p]').forEach(btn => btn.onclick = () => {
+      const p = PRESETS[btn.dataset.p];
+      state.pts = { ...p.pts }; state.tree = p.tree; draw();
+    });
+    if (state.tipTalent) showTip(byId[state.tipTalent]);
+  }
+
+  function arrowSvg(from, to) {
+    // vertical arrow from row of `from` to row of `to` (col centered)
+    const colX = c => 37 + c * 90; // 74px cell + 16 gap
+    const x1 = colX(from.c), y1 = from.r * 86 + 32;
+    const x2 = colX(to.c), y2 = to.r * 86 + 32;
+    const len = y2 - y1 - 24;
+    return `<svg class="arrow" style="left:${Math.min(x1, x2) - 6}px; top:${y1 + 12}px; width:${Math.abs(x2 - x1) + 20}px; height:${len + 14}px" viewBox="0 0 ${Math.abs(x2 - x1) + 20} ${len + 14}">
+      <line x1="10" y1="0" x2="10" x2="10" y2="${len}" stroke="#4d5a78" stroke-width="2"/>
+      <path d="M5 ${len} L15 ${len} L10 ${len + 9} Z" fill="#4d5a78"/></svg>`;
+  }
+
+  function showTip(x, hover) {
+    state.tipTalent = hover ? state.tipTalent : x.id;
+    const el = document.getElementById('inner');
+    let tip = el.querySelector('.tipcard');
+    if (!tip) { tip = document.createElement('div'); tip.className = 'tipcard'; el.appendChild(tip); tip.style.position = 'absolute'; tip.style.zIndex = 10; }
+    const cur = state.pts[x.id] || 0;
+    const name = lang === 'ru' ? x.ru : x.en;
+    const reqs = x.req.map(([id, q]) => {
+      const p = byId[id];
+      const have = (state.pts[id] || 0);
+      return `<div class="${have >= q ? '' : 'req'}">${lang === 'ru' ? 'Требует' : 'Requires'} ${lang === 'ru' ? p.ru : p.en} ${have}/${q}</div>`;
+    }).join('');
+    const tier = treePoints(x.tree) < x.r * 5
+      ? `<div class="req">${lang === 'ru' ? `Требует ${x.r * 5} оч. в ветке` : `Requires ${x.r * 5} pts in tree`} (${treePoints(x.tree)})</div>` : '';
+    tip.innerHTML = `<img src="${I(x.ic)}" alt=""><b>${name}</b>
+      <div class="rk">${lang === 'ru' ? 'Ранг' : 'Rank'} ${cur}/${x.rk}</div>
+      ${reqs}${tier}<div class="desc">${fmtDesc(x, cur)}</div>`;
+    const slot = el.querySelector(`.tal[data-id="${x.id}"]`);
+    if (slot) {
+      const tr = el.getBoundingClientRect(), sr = slot.getBoundingClientRect();
+      let left = sr.left - tr.left + 78;
+      if (left + 290 > tr.width) left = Math.max(4, sr.left - tr.left - 290);
+      tip.style.left = left + 'px';
+      tip.style.top = Math.max(4, sr.top - tr.top) + 'px';
+    }
+  }
+
+  document.title = (lang === 'ru' ? 'Таланты' : 'Talents') + ' — WoW 3.3.5 Fury';
+  draw();
+})();
+</script>
+</body>
+</html>
