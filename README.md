@@ -1,3 +1,14 @@
+<!-- GEN-CATALOG-OVERVIEW -->
+## О проекте / About
+
+**RU.** Вторая версия макросов воина и талантных билдов WoW 3.3.5a. Включает русские и английские материалы; [English README](README.en.md). Первая версия: [v1](https://github.com/Genocide12/wow-335-macros).
+
+**EN.** Second edition of warrior macros and talent builds for WoW 3.3.5a, with Russian and English materials. [English README](README.en.md). Original: [v1](https://github.com/Genocide12/wow-335-macros).
+
+[Каталог / Portfolio](https://genocide12.github.io/) · [GitHub](https://github.com/Genocide12/wow-335-macros-v2) · [Открыть / Open](https://genocide12.github.io/wow-335-macros-v2/)
+
+<!-- /GEN-CATALOG-OVERVIEW -->
+
 <div align="center">
 
 # WoW 3.3.5a · Fury Warrior
